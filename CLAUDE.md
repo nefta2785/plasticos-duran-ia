@@ -2,7 +2,7 @@
 
 ## Qué es
 Sistema de gestión del negocio familiar Plásticos Durán (venta de productos de plástico en tianguis):
-Odoo 19 Community autohospedado con dos módulos custom. Usuarios finales: los papás de la familia (53–55 años),
+Odoo 19 Community autohospedado con tres módulos custom. Usuarios finales: los papás de la familia (53–55 años),
 desde celular Android con Chrome (página `/captura`) y desde laptop (backend de Odoo).
 
 ## Entornos
@@ -23,8 +23,8 @@ Actualizar módulo, reiniciar y probar (detalle en `docs/pruebas-captura.md`), d
 docker compose exec -T odoo sh -c 'odoo -d duranDEV --db_host "$HOST" --db_port "$PORT" --db_user "$USER" --db_password "$PASSWORD" -u duran_captura_tianguis --stop-after-init --no-http'
 # Reiniciar (siempre después de actualizar o de cambiar Python)
 docker compose restart odoo
-# Pruebas de Odoo de los dos módulos
-docker compose exec -T odoo sh -c 'odoo -d duranDEV --db_host "$HOST" --db_port "$PORT" --db_user "$USER" --db_password "$PASSWORD" --test-enable --test-tags /duran_captura_tianguis,/duran_peso_variable --stop-after-init --http-port 8070 --max-cron-threads 0'
+# Pruebas de Odoo de los tres módulos
+docker compose exec -T odoo sh -c 'odoo -d duranDEV --db_host "$HOST" --db_port "$PORT" --db_user "$USER" --db_password "$PASSWORD" --test-enable --test-tags /duran_captura_tianguis,/duran_peso_variable,/duran_corte --stop-after-init --http-port 8070 --max-cron-threads 0'
 ```
 Pruebas de pantalla de `/captura` (Chrome headless, sin Odoo), desde la raíz del repo:
 `node custom-addons/duran_captura_tianguis/tests/pantalla/correr.mjs` (opción `--detalle`).
@@ -37,6 +37,11 @@ Después de actualizar un módulo: reiniciar Odoo y abrir la pantalla afectada e
 - `custom-addons/duran_captura_tianguis/` — página `/captura` para celular (PWA) para levantar pedidos
   por zona, Entrega (peso por rollo) y Cobro en efectivo; bitácoras de entregas y cobros, Hoja de carga
   y Pendiente de cobro en el backend. Depende de: `sale_stock`, `duran_peso_variable`.
+- `custom-addons/duran_corte/` — menú Corte en el backend: gasto base por variante, historial de costos
+  de compra con fecha (por kg en peso variable, por pieza en lo demás), Reporte de corte por rango
+  (solo lectura, mismos movimientos que Productos vendidos), cortes guardados (copia fija, no se
+  recalculan) y corrección de cortes por el grupo "Corte / Editor" con historial de cambios.
+  Depende de: `product`, `duran_peso_variable`, `duran_captura_tianguis`, `purchase_stock`.
 - `docker/` — compose de DEV; `docker/prod/` — compose, nginx, scripts de respaldo/restauración de PROD.
 - `docs/` — setup inicial, configuración y despliegue de producción, guía de operación, pruebas.
 - `ai-pipeline/` — carpeta vacía y no versionada; nada la usa. Legado, no desarrollar ahí.
@@ -52,6 +57,13 @@ Después de actualizar un módulo: reiniciar Odoo y abrir la pantalla afectada e
   cantidades). Se avisa al enviar ("Este pedido parece repetido"), no se bloquea.
 - Zonas = etiquetas de contacto (Bosques, Guadalupana, Entrada Heroes, Kinder, Locatarios). No se
   modifican. (Zonas confirmadas por Nefta; el repo solo contiene datos de prueba.)
+- Corte: Gasto casa = cantidad × gasto base; Reinversión = Venta − Gasto casa; Ganancia =
+  Reinversión − Costo recuperado. El costo de cada día es el de mayor «Fecha desde» hasta ese día.
+  No se usa `standard_price`.
+- Permisos de Corte: el grupo Corte guarda y consulta cortes, edita el gasto base y ve el Historial
+  de costos en solo lectura; solo "Corte / Editor" (lo asigna Nefta, ningún grupo lo implica)
+  registra costos a mano y corrige cortes guardados; el costo de las OC se registra solo al validar
+  la recepción. Nadie borra cortes ni su historial de cambios.
 
 ## Reglas de UI
 - Todo debe ser muy intuitivo para personas de 53–55 años en Android con Chrome. Preferir lo más simple.
