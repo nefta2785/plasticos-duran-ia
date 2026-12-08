@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Pantalla propia (static/src/corte_reporte.js): no crea registros. El acceso
+         lo limitan el menú y duran.corte.reporte._revisar_acceso (Corte y administradores). -->
+    <record id="corte_reporte_action" model="ir.actions.client">
+        <field name="name">Reporte de corte</field>
+        <field name="tag">duran_corte.reporte</field>
+    </record>
+
+</odoo>

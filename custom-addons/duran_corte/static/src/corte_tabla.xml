@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="duran_corte.CorteTabla">
+        <div class="duran_corte_tabla_caja">
+            <div t-if="props.rollosIncompletos" class="alert alert-warning" role="alert">
+                <strong>Atención:</strong>
+                <t t-if="props.rollosIncompletos == 1"> hay 1 entrega de rollo</t>
+                <t t-else=""> hay <t t-esc="props.rollosIncompletos"/> entregas de rollos</t>
+                sin peso real o sin precio por kg en este periodo. Su venta y sus kg salen incompletos.
+            </div>
+
+            <div t-if="props.filas.length" class="table-responsive">
+                <table class="table table-sm align-middle duran_corte_tabla">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-end">Cant.</th>
+                            <th class="text-end">Kg</th>
+                            <th class="text-end">Venta</th>
+                            <th class="text-end">Gasto base</th>
+                            <th class="text-end">Gasto casa</th>
+                            <th class="text-end" title="Costo de compra recuperado">Costo recup.</th>
+                            <th class="text-end">Ganancia</th>
+                            <th class="text-end">Reinver&#173;sión</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="grupos" t-as="grupo" t-key="grupo.id">
+                            <tr class="duran_corte_grupo">
+                                <th t-esc="grupo.producto"/>
+                                <th class="text-end" t-esc="cantidad(grupo.subtotal.cantidad)"/>
+                                <th class="text-end"><t t-if="grupo.subtotal.hayKg" t-esc="kg(grupo.subtotal.kg)"/></th>
+                                <th class="text-end" t-esc="dinero(grupo.subtotal.venta)"/>
+                                <th/>
+                                <th class="text-end" t-esc="dinero(grupo.subtotal.gasto_casa)"/>
+                                <th class="text-end" t-esc="dinero(grupo.subtotal.costo_recuperado)"/>
+                                <th class="text-end" t-att-class="{'text-danger': grupo.subtotal.ganancia &lt; 0}"
+                                    t-esc="dinero(grupo.subtotal.ganancia)"/>
+                                <th class="text-end" t-esc="dinero(grupo.subtotal.reinversion)"/>
+                            </tr>
+                            <tr t-foreach="grupo.filas" t-as="fila" t-key="fila.product_id"
+                                t-att-class="{'duran_corte_rojo': filaEnRojo(fila)}">
+                                <td class="ps-4">
+                                    <t t-esc="fila.medida or fila.producto"/>
+                                    <span t-if="fila.sin_costo" class="badge text-bg-danger ms-1">sin costo</span>
+                                    <span t-elif="fila.costo_corregido" class="badge text-bg-info ms-1">costo corregido</span>
+                                </td>
+                                <td class="text-end" t-esc="cantidad(fila.cantidad)"/>
+                                <td class="text-end"><t t-if="fila.es_peso_variable" t-esc="kg(fila.kg)"/></td>
+                                <td class="text-end" t-esc="dinero(fila.venta)"/>
+                                <td class="text-end">
+                                    <input t-if="props.editable" type="text" inputmode="decimal"
+                                        class="form-control form-control-sm text-end duran_corte_gasto"
+                                        t-att-class="{'is-invalid': fila.gasto_base_invalido}"
+                                        t-att-value="fila.gasto_base_texto"
+                                        t-on-input="(ev) => this.cambiar(fila, 'gasto_base', ev)"/>
+                                    <t t-else="" t-esc="gastoBase(fila.gasto_base)"/>
+                                </td>
+                                <td class="text-end" t-esc="dinero(fila.gasto_casa)"/>
+                                <td class="text-end">
+                                    <input t-if="props.editarCosto" type="text" inputmode="decimal"
+                                        class="form-control form-control-sm text-end duran_corte_gasto duran_corte_costo"
+                                        t-att-class="{'is-invalid': fila.costo_recuperado_invalido}"
+                                        t-att-value="fila.costo_recuperado_texto"
+                                        t-on-input="(ev) => this.cambiar(fila, 'costo_recuperado', ev)"/>
+                                    <t t-else="" t-esc="dinero(fila.costo_recuperado)"/>
+                                </td>
+                                <td class="text-end fw-bold" t-esc="dinero(fila.ganancia)"/>
+                                <td class="text-end" t-esc="dinero(fila.reinversion)"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr class="duran_corte_total">
+                            <th>Total</th>
+                            <th class="text-end" t-esc="cantidad(totales.cantidad)"/>
+                            <th class="text-end"><t t-if="totales.hayKg" t-esc="kg(totales.kg)"/></th>
+                            <th class="text-end" t-esc="dinero(totales.venta)"/>
+                            <th/>
+                            <th class="text-end" t-esc="dinero(totales.gasto_casa)"/>
+                            <th class="text-end" t-esc="dinero(totales.costo_recuperado)"/>
+                            <th class="text-end" t-att-class="{'text-danger': totales.ganancia &lt; 0}"
+                                t-esc="dinero(totales.ganancia)"/>
+                            <th class="text-end" t-esc="dinero(totales.reinversion)"/>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </t>
+
+</templates>

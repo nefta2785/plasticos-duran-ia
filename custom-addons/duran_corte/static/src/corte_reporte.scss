@@ -1,0 +1,66 @@
+// Tabla del corte (Reporte de corte y corte guardado): todas las columnas
+// caben sin deslizar en laptop (1280 px) y en ventanas de ~950 px. Los
+// encabezados se parten en dos renglones, el nombre del producto también,
+// y los números no. En celular angosto sí se desliza, con la primera columna
+// fija.
+.duran_corte_reporte {
+    padding: 0.75rem 1rem !important;
+}
+
+.duran_corte_tabla {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+
+    > :not(caption) > * > * {
+        padding: 0.3rem 0.35rem;
+    }
+    th, td {
+        white-space: nowrap;
+    }
+    thead th {
+        white-space: normal;
+        vertical-align: bottom;
+        line-height: 1.15;
+        font-size: 0.85rem;
+    }
+    th:first-child, td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background-color: var(--body-bg, #fff);
+        white-space: normal;
+        min-width: 7rem;
+        max-width: 13rem;
+    }
+
+    .duran_corte_grupo th {
+        background-color: var(--gray-100, #f8f9fa);
+    }
+
+    .duran_corte_rojo td {
+        color: var(--danger, #dc3545);
+        background-color: rgba(220, 53, 69, 0.08);
+    }
+
+    td.ps-4 {
+        padding-left: 1rem !important;
+    }
+
+    .badge {
+        font-size: 0.7rem;
+        white-space: nowrap;
+    }
+
+    .duran_corte_gasto {
+        width: 5rem;
+        min-width: 4.5rem;
+        margin-left: auto;
+        padding: 0.15rem 0.3rem;
+        font-size: 0.95rem;
+    }
+
+    .duran_corte_total th {
+        border-top: 2px solid currentColor;
+        font-size: 1rem;
+    }
+}

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Se abre en ventana desde el botón "Registrar costo" de Bases y costos. -->
+    <record id="corte_costo_view_form" model="ir.ui.view">
+        <field name="name">duran.corte.costo.form</field>
+        <field name="model">duran.corte.costo</field>
+        <field name="arch" type="xml">
+            <form string="Costo de compra">
+                <sheet>
+                    <group>
+                        <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="es_peso_variable" invisible="1"/>
+                        <field name="costo"/>
+                        <div colspan="2" class="text-muted">
+                            <span invisible="not es_peso_variable">Costo por kg.</span>
+                            <span invisible="es_peso_variable">Costo por pieza.</span>
+                        </div>
+                        <field name="fecha_desde"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Historial de costos (Corte › Historial de costos): solo administradores.
+         Con "Nuevo" para poder usar la importación nativa (Odoo la muestra solo
+         en listas que permiten crear). -->
+    <record id="corte_costo_view_list" model="ir.ui.view">
+        <field name="name">duran.corte.costo.list</field>
+        <field name="model">duran.corte.costo</field>
+        <field name="arch" type="xml">
+            <list string="Historial de costos" editable="bottom" default_order="product_id, fecha_desde desc">
+                <field name="product_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="medida"/>
+                <field name="unidad"/>
+                <field name="fecha_desde"/>
+                <field name="costo"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="corte_costo_view_search" model="ir.ui.view">
+        <field name="name">duran.corte.costo.search</field>
+        <field name="model">duran.corte.costo</field>
+        <field name="arch" type="xml">
+            <search string="Historial de costos">
+                <field name="product_id"/>
+                <filter name="filtro_fecha" string="Fecha desde" date="fecha_desde"/>
+                <group>
+                    <filter name="agrupar_producto" string="Producto" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="corte_costo_action" model="ir.actions.act_window">
+        <field name="name">Historial de costos</field>
+        <field name="res_model">duran.corte.costo</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('corte_costo_view_list')})]"/>
+        <field name="search_view_id" ref="corte_costo_view_search"/>
+        <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay costos registrados</p>
+            <p>Agrega una fila por variante y fecha, o impórtalas desde Excel (engrane › Importar registros).</p>
+        </field>
+    </record>
+
+</odoo>

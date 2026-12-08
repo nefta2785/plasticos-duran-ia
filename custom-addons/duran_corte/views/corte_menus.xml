@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="corte_menu_root"
+        name="Corte"
+        groups="group_corte,base.group_system"
+        sequence="110"/>
+
+    <menuitem id="corte_menu_reporte"
+        name="Reporte de corte"
+        parent="corte_menu_root"
+        action="corte_reporte_action"
+        sequence="5"/>
+
+    <menuitem id="corte_menu_cortes_guardados"
+        name="Cortes guardados"
+        parent="corte_menu_root"
+        action="corte_guardado_action"
+        sequence="7"/>
+
+    <menuitem id="corte_menu_bases_costos"
+        name="Bases y costos"
+        parent="corte_menu_root"
+        action="bases_costos_action"
+        sequence="10"/>
+
+    <menuitem id="corte_menu_historial_costos"
+        name="Historial de costos"
+        parent="corte_menu_root"
+        action="corte_costo_action"
+        groups="base.group_system"
+        sequence="20"/>
+
+</odoo>

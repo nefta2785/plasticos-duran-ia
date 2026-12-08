@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_corte_costo_corte,corte_costo_corte,model_duran_corte_costo,group_corte,1,0,0,0
+access_corte_costo_admin,corte_costo_admin,model_duran_corte_costo,base.group_system,1,1,1,1
+access_corte_product_product_corte,corte_product_product_corte,product.model_product_product,group_corte,1,1,0,0
+access_corte_guardado_corte,corte_guardado_corte,model_duran_corte,group_corte,1,0,1,0
+access_corte_guardado_admin,corte_guardado_admin,model_duran_corte,base.group_system,1,0,1,0
+access_corte_linea_corte,corte_linea_corte,model_duran_corte_linea,group_corte,1,0,1,0
+access_corte_linea_admin,corte_linea_admin,model_duran_corte_linea,base.group_system,1,0,1,0
+access_corte_cambio_corte,corte_cambio_corte,model_duran_corte_cambio,group_corte,1,0,0,0
+access_corte_cambio_admin,corte_cambio_admin,model_duran_corte_cambio,base.group_system,1,0,0,0

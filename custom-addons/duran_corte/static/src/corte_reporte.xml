@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="duran_corte.CorteReporte">
+        <div class="o_action duran_corte_reporte h-100 overflow-auto">
+            <h2 class="mb-3">Reporte de corte</h2>
+
+            <form class="d-flex flex-wrap align-items-end gap-3 mb-3" t-on-submit.prevent="calcular">
+                <label class="d-flex flex-column">
+                    <span>Desde</span>
+                    <input type="date" class="form-control" t-model="state.desde" required="required"/>
+                </label>
+                <label class="d-flex flex-column">
+                    <span>Hasta</span>
+                    <input type="date" class="form-control" t-model="state.hasta" required="required"/>
+                </label>
+                <button type="submit" class="btn btn-primary btn-lg" t-att-disabled="state.cargando">
+                    <t t-if="state.cargando">Calculando…</t>
+                    <t t-else="">Calcular</t>
+                </button>
+            </form>
+
+            <p class="text-muted">
+                El Gasto base se puede cambiar aquí para ver cómo queda el corte; ese cambio
+                no se guarda en el producto (sí queda en el corte si lo guardas).
+            </p>
+
+            <div t-if="state.calculado and !state.filas.length" class="alert alert-info">
+                No hubo entregas ni devoluciones en este periodo.
+            </div>
+
+            <CorteTabla filas="state.filas" moneda="state.moneda"
+                rollosIncompletos="state.rollosIncompletos" editable="true"/>
+
+            <div t-if="state.filas.length" class="mt-3 mb-4">
+                <button type="button" class="btn btn-success btn-lg duran_corte_guardar"
+                    t-att-disabled="state.cargando or state.guardando" t-on-click="guardar">
+                    <t t-if="state.guardando">Guardando…</t>
+                    <t t-else="">Guardar corte <t t-esc="textoRango"/></t>
+                </button>
+            </div>
+        </div>
+    </t>
+
+</templates>

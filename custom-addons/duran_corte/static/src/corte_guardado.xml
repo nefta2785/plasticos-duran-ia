@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="duran_corte.CorteTablaGuardada">
+        <div class="w-100 mt-3 duran_corte_guardado">
+            <t t-if="state.datos">
+                <p t-if="state.datos.puede_editar" class="text-muted mb-2">
+                    Puedes corregir el Gasto base y el Costo recuperado de cada renglón.
+                    Cantidad, kg y venta no cambian.
+                </p>
+                <CorteTabla filas="state.datos.filas" moneda="state.datos.moneda"
+                    rollosIncompletos="state.datos.rollos_incompletos" totales="totales"
+                    editable="state.datos.puede_editar" editarCosto="state.datos.puede_editar"/>
+                <div t-if="state.datos.puede_editar" class="d-flex flex-wrap gap-2 mt-2 mb-3">
+                    <button type="button" class="btn btn-success btn-lg duran_corte_guardar_cambios"
+                        t-att-disabled="!cambios.length or state.guardando" t-on-click="guardarCambios">
+                        <t t-if="state.guardando">Guardando…</t>
+                        <t t-else="">Guardar cambios</t>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-lg duran_corte_descartar"
+                        t-att-disabled="!cambios.length or state.guardando" t-on-click="descartar">
+                        Descartar
+                    </button>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>
