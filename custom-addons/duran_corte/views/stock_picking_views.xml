@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Recepción de una OC: el Peso real de los rollos sale de la OC (kg de la
+         línea repartidos por piezas) y aquí solo se muestra. Las recepciones
+         sin OC, las devoluciones y las entregas siguen como siempre. -->
+    <record id="view_picking_form_peso_de_oc" model="ir.ui.view">
+        <field name="name">stock.picking.form.duran.corte.peso.oc</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="duran_peso_variable.view_picking_form_peso_variable"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='move_ids']/list/field[@name='peso_real']" position="before">
+                <field name="purchase_line_id" column_invisible="True"/>
+                <field name="location_usage" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='peso_real']" position="attributes">
+                <attribute name="readonly">purchase_line_id and location_usage == 'supplier'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

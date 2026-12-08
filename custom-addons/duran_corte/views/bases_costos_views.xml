@@ -2,7 +2,7 @@
 <odoo>
 
     <!-- Una fila por variante, agrupada por producto. Solo el gasto base se
-         edita aquí; el costo se registra con el botón (solo administradores). -->
+         edita aquí; el costo se registra con el botón (solo "Corte / Editor"). -->
     <record id="bases_costos_view_list" model="ir.ui.view">
         <field name="name">product.product.bases.costos.list</field>
         <field name="model">product.product</field>
@@ -14,7 +14,7 @@
                 <field name="gasto_base"/>
                 <field name="corte_costo_vigente"/>
                 <button name="action_corte_registrar_costo" type="object" string="Registrar costo"
-                    icon="fa-plus" class="btn-link" groups="base.group_system"/>
+                    icon="fa-plus" class="btn-link" groups="duran_corte.group_corte_editor"/>
             </list>
         </field>
     </record>

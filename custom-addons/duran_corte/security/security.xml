@@ -13,17 +13,18 @@
         <field name="name">Usuario</field>
         <field name="privilege_id" ref="res_groups_privilege_corte"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
-        <field name="comment">Ve el menú Corte, edita el gasto base de cada variante y consulta los costos de compra (no los registra).</field>
+        <field name="comment">Ve el menú Corte, edita el gasto base de cada variante y consulta los costos de compra y su historial (no los registra).</field>
     </record>
 
-    <!-- Corrige cortes guardados (Gasto base y Costo recuperado por renglón).
+    <!-- Corrige cortes guardados (Gasto base y Costo recuperado por renglón) y
+         captura costos a mano (Registrar costo, Historial de costos, importar).
          No se asigna a nadie desde el módulo y no lo implica ningún otro grupo:
          ser administrador no da permiso de editar cortes. -->
     <record id="group_corte_editor" model="res.groups">
         <field name="name">Editor</field>
         <field name="privilege_id" ref="res_groups_privilege_corte"/>
         <field name="implied_ids" eval="[(4, ref('group_corte'))]"/>
-        <field name="comment">Además de lo de Usuario, corrige el Gasto base y el Costo de compra recuperado de los cortes guardados (queda en el historial de cambios).</field>
+        <field name="comment">Además de lo de Usuario, registra, corrige, borra e importa costos de compra en el Historial de costos, y corrige el Gasto base y el Costo de compra recuperado de los cortes guardados (queda en el historial de cambios).</field>
     </record>
 
 </odoo>

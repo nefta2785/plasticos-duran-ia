@@ -1,4 +1,7 @@
-""" Paso 1b: historial de costos (solo administradores) e importación. """
+""" Paso 1b y 7: historial de costos e importación. Lo ve el grupo Corte;
+crear, editar, borrar e importar: solo "Corte / Editor". """
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -14,8 +17,16 @@ class TestHistorialCostos(TransactionCase):
         cls.usuario_corte = new_test_user(
             cls.env, login="corte_historial", groups="base.group_user,duran_corte.group_corte",
         )
+        # Administrador con Corte, sin Editor (como el papá en duranDEV).
         cls.usuario_admin = new_test_user(
-            cls.env, login="admin_historial", groups="base.group_user,base.group_system",
+            cls.env, login="admin_historial",
+            groups="base.group_user,base.group_system,duran_corte.group_corte",
+        )
+        cls.usuario_solo_admin = new_test_user(
+            cls.env, login="solo_admin_historial", groups="base.group_user,base.group_system",
+        )
+        cls.usuario_editor = new_test_user(
+            cls.env, login="editor_historial", groups="base.group_user,duran_corte.group_corte_editor",
         )
         cls.rollo = cls.env["product.template"].create({
             "name": "Rollo historial", "es_peso_variable": True, "taxes_id": [Command.clear()],
@@ -23,7 +34,7 @@ class TestHistorialCostos(TransactionCase):
         cls.caja = cls.env["product.template"].create({
             "name": "Caja historial", "taxes_id": [Command.clear()],
         }).product_variant_id
-        cls.Costo = cls.env["duran.corte.costo"].with_user(cls.usuario_admin)
+        cls.Costo = cls.env["duran.corte.costo"].with_user(cls.usuario_editor)
 
     def test_unidad_y_medida(self):
         filas = self.Costo.create([
@@ -41,23 +52,51 @@ class TestHistorialCostos(TransactionCase):
         with self.assertRaises(ValidationError):
             fila.costo = -1.0
 
-    def test_admin_corrige_y_borra(self):
+    def test_editor_corrige_y_borra(self):
         fila = self.Costo.create({"product_id": self.caja.id, "fecha_desde": "2026-09-01", "costo": 8.0})
         fila.write({"costo": 9.5, "fecha_desde": "2026-09-02"})
         self.assertEqual((fila.costo, str(fila.fecha_desde)), (9.5, "2026-09-02"))
         fila.unlink()
         self.assertFalse(fila.exists())
 
-    def test_menu_e_historial_solo_admin(self):
+    def test_menu_lo_ven_corte_y_editor(self):
         menu = self.env.ref("duran_corte.corte_menu_historial_costos")
         Menu = self.env["ir.ui.menu"]
-        self.assertIn(menu.id, Menu.with_user(self.usuario_admin)._visible_menu_ids())
-        self.assertNotIn(menu.id, Menu.with_user(self.usuario_corte)._visible_menu_ids())
+        for usuario in (self.usuario_corte, self.usuario_admin, self.usuario_editor):
+            self.assertIn(menu.id, Menu.with_user(usuario)._visible_menu_ids())
+        # Administrador sin el grupo Corte: no lo ve.
+        self.assertNotIn(menu.id, Menu.with_user(self.usuario_solo_admin)._visible_menu_ids())
+
+    def test_corte_solo_lectura(self):
+        """ Corte (aunque sea administrador): lee, pero no crea, edita, borra ni importa. """
         fila = self.Costo.create({"product_id": self.caja.id, "fecha_desde": "2026-09-01", "costo": 8.0})
-        with self.assertRaises(AccessError):
-            fila.with_user(self.usuario_corte).costo = 1.0
-        with self.assertRaises(AccessError):
-            fila.with_user(self.usuario_corte).unlink()
+        ids = self._ids_externos(self.caja)
+        for usuario in (self.usuario_corte, self.usuario_admin, self.usuario_solo_admin):
+            Costo = self.env["duran.corte.costo"].with_user(usuario)
+            self.assertEqual(Costo.search([("id", "=", fila.id)]).costo, 8.0)
+            with self.assertRaises(AccessError):
+                Costo.create({"product_id": self.caja.id, "fecha_desde": "2026-09-02", "costo": 9.0})
+            with self.assertRaises(AccessError):
+                fila.with_user(usuario).costo = 1.0
+            with self.assertRaises(AccessError):
+                fila.with_user(usuario).unlink()
+            with mute_logger("odoo.models"):
+                resultado = Costo.load(["product_id/id", "fecha_desde", "costo"], [[ids[self.caja.id], "2026-09-03", "9"]])
+            self.assertFalse(resultado["ids"])
+        self.assertEqual(self.Costo.search_count([("product_id", "=", self.caja.id)]), 1)
+
+    def _lista(self, usuario):
+        arch = self.env["duran.corte.costo"].with_user(usuario).get_views([(False, "list")])["views"]["list"]["arch"]
+        # Sin permiso, Odoo pone create="False" (etc.) en la etiqueta <list>.
+        lista = etree.fromstring(arch)
+        return {atributo: lista.get(atributo, "true").lower() != "false" for atributo in ("create", "edit", "delete")}
+
+    def test_lista_sin_nuevo_ni_edicion_para_corte(self):
+        todo = {"create": True, "edit": True, "delete": True}
+        nada = {"create": False, "edit": False, "delete": False}
+        self.assertEqual(self._lista(self.usuario_editor), todo)
+        self.assertEqual(self._lista(self.usuario_corte), nada)
+        self.assertEqual(self._lista(self.usuario_admin), nada)
 
     def _ids_externos(self, productos):
         """ Los mismos que crea la exportación de Odoo (__export__.…). """

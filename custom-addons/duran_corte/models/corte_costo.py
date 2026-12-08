@@ -30,6 +30,17 @@ class DuranCorteCosto(models.Model):
         help="Por kg si el producto es de peso variable; por pieza en los demás.",
     )
 
+    # Solo informativos. Lo capturado a mano o importado es "Manual"; lo que
+    # registra la validación de una recepción de compra es "Orden de compra".
+    origen = fields.Selection(
+        [("manual", "Manual"), ("compra", "Orden de compra")],
+        string="Origen", required=True, default="manual", readonly=True,
+    )
+    recepcion_id = fields.Many2one(
+        "stock.picking", string="Recepción", readonly=True, ondelete="set null",
+        help="Recepción de proveedor cuya validación registró este costo.",
+    )
+
     _producto_fecha_unica = models.Constraint(
         "UNIQUE(product_id, fecha_desde)",
         "Esa variante ya tiene un costo con esa misma «Fecha desde». Cada variante solo puede tener "

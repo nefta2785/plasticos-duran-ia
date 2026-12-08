@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Se abre en ventana desde el botón "Registrar costo" de Bases y costos. -->
+    <!-- Se abre en ventana desde el botón "Registrar costo" de Bases y costos
+         (solo "Corte / Editor"). -->
     <record id="corte_costo_view_form" model="ir.ui.view">
         <field name="name">duran.corte.costo.form</field>
         <field name="model">duran.corte.costo</field>
@@ -23,9 +24,11 @@
         </field>
     </record>
 
-    <!-- Historial de costos (Corte › Historial de costos): solo administradores.
-         Con "Nuevo" para poder usar la importación nativa (Odoo la muestra solo
-         en listas que permiten crear). -->
+    <!-- Historial de costos (Corte › Historial de costos): lo ve el grupo Corte.
+         Crear, editar, borrar e importar: solo "Corte / Editor" (por los
+         permisos del modelo; sin ellos Odoo quita Nuevo, la edición en línea,
+         Importar y Borrar). Con "Nuevo" para el Editor, porque Odoo muestra la
+         importación nativa solo en listas que permiten crear. -->
     <record id="corte_costo_view_list" model="ir.ui.view">
         <field name="name">duran.corte.costo.list</field>
         <field name="model">duran.corte.costo</field>
@@ -36,6 +39,8 @@
                 <field name="unidad"/>
                 <field name="fecha_desde"/>
                 <field name="costo"/>
+                <field name="origen"/>
+                <field name="recepcion_id" options="{'no_open': True}"/>
             </list>
         </field>
     </record>
@@ -46,9 +51,14 @@
         <field name="arch" type="xml">
             <search string="Historial de costos">
                 <field name="product_id"/>
+                <field name="recepcion_id"/>
                 <filter name="filtro_fecha" string="Fecha desde" date="fecha_desde"/>
+                <separator/>
+                <filter name="filtro_manual" string="Manual" domain="[('origen', '=', 'manual')]"/>
+                <filter name="filtro_compra" string="Orden de compra" domain="[('origen', '=', 'compra')]"/>
                 <group>
                     <filter name="agrupar_producto" string="Producto" context="{'group_by': 'product_id'}"/>
+                    <filter name="agrupar_origen" string="Origen" context="{'group_by': 'origen'}"/>
                 </group>
             </search>
         </field>
@@ -60,7 +70,7 @@
         <field name="view_mode">list</field>
         <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('corte_costo_view_list')})]"/>
         <field name="search_view_id" ref="corte_costo_view_search"/>
-        <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="group_ids" eval="[Command.set([ref('group_corte')])]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Todavía no hay costos registrados</p>
             <p>Agrega una fila por variante y fecha, o impórtalas desde Excel (engrane › Importar registros).</p>

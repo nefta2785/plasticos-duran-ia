@@ -28,7 +28,7 @@
         name="Historial de costos"
         parent="corte_menu_root"
         action="corte_costo_action"
-        groups="base.group_system"
+        groups="-base.group_system,group_corte"
         sequence="20"/>
 
 </odoo>

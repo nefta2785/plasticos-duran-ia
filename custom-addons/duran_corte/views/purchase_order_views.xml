@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Orden de compra: "Peso total (kg)" y "Costo por kg" solo en las líneas
+         de peso variable. Con los dos mayores a cero, el importe es kg × costo y
+         el precio unitario se calcula solo (referencia: importe ÷ piezas).
+         Confirmada la OC, solo un administrador los cambia. -->
+    <record id="purchase_order_form_kg" model="ir.ui.view">
+        <field name="name">purchase.order.form.duran.corte.kg</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="before">
+                <field name="es_peso_variable" column_invisible="True"/>
+                <field name="usa_kg" column_invisible="True"/>
+                <field name="kg_editable" column_invisible="True"/>
+                <field name="kg_total" invisible="not es_peso_variable" readonly="not kg_editable"/>
+                <field name="costo_kg" invisible="not es_peso_variable" readonly="not kg_editable"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">qty_invoiced != 0 or usa_kg</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
