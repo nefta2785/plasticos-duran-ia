@@ -20,11 +20,18 @@ class DuranCorte(models.Model):
 
     Corte y administradores guardan y consultan. Solo el grupo "Corte: Editor"
     corrige, con guardar_cambios, el Gasto base y el Costo recuperado de cada
-    renglón; cada corrección queda en duran.corte.cambio. Nadie borra cortes. """
+    renglón; cada corrección queda en duran.corte.cambio.
+
+    Archivar/desarchivar (campo active) y eliminar, con las opciones estándar
+    del menú Acciones: solo el grupo "Corte: Editor" (ACL de borrar y
+    _has_field_access para escribir active). Un corte archivado no cuenta para
+    el aviso de traslape. Al eliminar un corte se borran con él sus renglones y
+    su historial de cambios. """
     _name = "duran.corte"
     _description = "Corte guardado"
     _order = "fecha_desde desc, fecha_hasta desc, id desc"
 
+    active = fields.Boolean(string="Activo", default=True)
     fecha_desde = fields.Date(string="Desde", required=True, readonly=True)
     fecha_hasta = fields.Date(string="Hasta", required=True, readonly=True)
     usuario_id = fields.Many2one(
@@ -62,9 +69,21 @@ class DuranCorte(models.Model):
             corte.editado_por_id = ultimo.usuario_id
             corte.editado_el = ultimo.fecha
 
-    @api.ondelete(at_uninstall=False)
-    def _unlink_nunca(self):
-        raise UserError(_("Los cortes guardados no se borran."))
+    @api.model
+    def _has_field_access(self, field, operation):
+        """ Solo el grupo Editor escribe `active` (Archivar/Desarchivar). Para
+        los demás Odoo lo marca de solo lectura, así que el menú Acciones no
+        ofrece Archivar, y write() da error de acceso. """
+        if field.name == "active" and operation == "write" and not self.env.su:
+            return self.env.user.has_group(GRUPO_EDITOR)
+        return super()._has_field_access(field, operation)
+
+    def write(self, vals):
+        # El Editor tiene permiso de escritura solo para archivar: el corte es
+        # una copia fija y se corrige únicamente con guardar_cambios (sudo).
+        if not self.env.su and set(vals) - {"active"}:
+            raise AccessError(_("Los cortes guardados no se editan directamente."))
+        return super().write(vals)
 
     @api.depends("fecha_desde", "fecha_hasta")
     def _compute_display_name(self):

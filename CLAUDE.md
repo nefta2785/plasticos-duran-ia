@@ -63,7 +63,8 @@ Después de actualizar un módulo: reiniciar Odoo y abrir la pantalla afectada e
 - Permisos de Corte: el grupo Corte guarda y consulta cortes, edita el gasto base y ve el Historial
   de costos en solo lectura; solo "Corte / Editor" (lo asigna Nefta, ningún grupo lo implica)
   registra costos a mano y corrige cortes guardados; el costo de las OC se registra solo al validar
-  la recepción. Nadie borra cortes ni su historial de cambios.
+  la recepción. Solo Corte / Editor archiva y elimina cortes guardados desde el engrane; al
+  eliminar un corte se elimina también su historial de cambios.
 
 ## Reglas de UI
 - Todo debe ser muy intuitivo para personas de 53–55 años en Android con Chrome. Preferir lo más simple.

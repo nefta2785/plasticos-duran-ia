@@ -102,8 +102,6 @@ class TestEditarCortes(CortesComun, TransactionCase):
             cambio.sudo().write({"valor_nuevo": 1.0})
         with self.assertRaisesRegex(UserError, "no se puede borrar"):
             cambio.sudo().unlink()
-        with self.assertRaisesRegex(UserError, "no se borran"):
-            self.corte.sudo().unlink()
 
     def test_sin_costo_pasa_a_costo_corregido(self):
         self.env["duran.corte.costo"].search([("product_id", "=", self.normal.id)]).unlink()
@@ -145,11 +143,12 @@ class TestEditarCortes(CortesComun, TransactionCase):
                 self.caja.with_user(usuario).write({"gasto_base": 9.0})
             with self.assertRaises(AccessError):
                 self.corte.with_user(usuario).write({"venta": 1.0})
-        # El editor tampoco escribe directo: solo con guardar_cambios.
+        # El editor tampoco escribe directo: solo con guardar_cambios (en el
+        # corte solo escribe `active`, para archivar).
         with self.assertRaises(AccessError):
             self.caja.with_user(self.editor).write({"venta": 1.0})
         with self.assertRaises(AccessError):
-            self.corte.with_user(self.editor).unlink()
+            self.corte.with_user(self.editor).write({"venta": 1.0})
         self.assertEqual(self.caja.gasto_base, 2.0)
 
     def test_otros_cortes_no_cambian(self):

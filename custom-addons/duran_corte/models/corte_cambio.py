@@ -5,15 +5,16 @@ from odoo.exceptions import UserError
 class DuranCorteCambio(models.Model):
     """ Historial de cambios de un corte guardado: un registro por campo
     corregido. Solo lo crea duran.corte.guardar_cambios; nadie lo edita ni lo
-    borra (ni administradores). """
+    borra (ni administradores). Se borra solo junto con su corte, cuando el
+    grupo Editor elimina el corte (ondelete cascade en la base). """
     _name = "duran.corte.cambio"
     _description = "Cambio en un corte guardado"
     _order = "fecha desc, id desc"
 
     corte_id = fields.Many2one("duran.corte", string="Corte", required=True, readonly=True,
-                               ondelete="restrict", index=True)
+                               ondelete="cascade", index=True)
     linea_id = fields.Many2one("duran.corte.linea", string="Renglón", required=True, readonly=True,
-                               ondelete="restrict")
+                               ondelete="cascade")
     variante = fields.Char(string="Variante", required=True, readonly=True)
     campo = fields.Selection(
         [("gasto_base", "Gasto base"), ("costo_recuperado", "Costo de compra recuperado")],

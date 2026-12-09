@@ -209,6 +209,6 @@ class TestCortesGuardados(CortesComun, TransactionCase):
         self.assertNotIn(menu.id, self.env["ir.ui.menu"].with_user(self.usuario_sin_corte)._visible_menu_ids())
         Corte = self.env["duran.corte"].with_user(self.usuario_corte)
         for tipo in ("list", "form"):
-            arch = Corte.get_views([(False, tipo)])["views"][tipo]["arch"]
+            arch = Corte.get_views([(False, tipo)])["views"][tipo]["arch"].lower()
             self.assertIn('edit="0"', arch.replace("false", "0"))
             self.assertIn('delete="0"', arch.replace("false", "0"))
